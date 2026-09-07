@@ -58,7 +58,7 @@
           outlined
           dense
           placeholder="Search employees..."
-          debounce="300"
+          debounce="1000"
           class="search-input"
         >
           <template v-slot:append>

@@ -407,6 +407,7 @@ const headerClass = computed(() => {
   const map = {
     selecta: "bg-selecta",
     bread: "bg-bread",
+    nestle: "bg-nestle",
     softdrinks: "bg-softdrinks",
     other: "bg-other",
   };

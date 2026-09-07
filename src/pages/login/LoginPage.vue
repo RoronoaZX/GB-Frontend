@@ -88,7 +88,7 @@ import { Notify, useQuasar, Loading } from "quasar";
 import { useRouter } from "vue-router";
 import axios, { api } from "src/boot/axios";
 
-// const uuid = ref("91c61eefafeaedb3e9cf16507aa391148fab7d8a42c155e4c51d0a1bedb9d12c"); // super admin
+ const uuid = ref("91c61eefafeaedb3e9cf16507aa391148fab7d8a42c155e4c51d0a1bedb9d12c"); // super admin
 // const uuid = ref(
 //  "91c61eefafeaedb3e9cf16507aa391148fab7d8a42c155e4c51d0a1bedb9d12c"
 // ); //laptop / warehouse
@@ -137,7 +137,7 @@ import axios, { api } from "src/boot/axios";
 const isPwd = ref(true);
 const email = ref("");
 const password = ref("");
-const uuid = ref("");
+// const uuid = ref("");
 const loading = ref(false);
 
 const formIsValid = computed(() => email.value !== "" && password.value !== "");
@@ -154,24 +154,24 @@ const activeMenuItem = ref("");
 //==========================================================//
 //
 
-const checkDevice = async () => {
-  try {
-    const id = await Device.getId();
-    // const info = await Device.getInfo();
-    uuid.value = id.identifier;
-    //  {
-    //   deviceInfo: info,
-    //   id: id,
-    // }; // Store the UUID in the reactive variable
-    console.log("Device UUID:", uuid.value); // Log the UUID
-  } catch (error) {
-    console.error("Error fetching device UUID:", error);
-  }
-};
+// const checkDevice = async () => {
+//   try {
+//     const id = await Device.getId();
+//     // const info = await Device.getInfo();
+//     uuid.value = id.identifier;
+//     //  {
+//     //   deviceInfo: info,
+//     //   id: id,
+//     // }; // Store the UUID in the reactive variable
+//     console.log("Device UUID:", uuid.value); // Log the UUID
+//   } catch (error) {
+//     console.error("Error fetching device UUID:", error);
+//   }
+// };
 
-onMounted(() => {
-  checkDevice();
-});
+// onMounted(() => {
+//   checkDevice();
+// });
 
 //===========================================================//
 //======= Use this code for building android app ============//
