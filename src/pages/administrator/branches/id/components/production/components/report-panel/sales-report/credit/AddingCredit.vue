@@ -260,6 +260,10 @@ const props = defineProps({
     type: [String, Number],
     default: null,
   },
+  branchId: {
+    type: [String, Number],
+    default: null,
+  },
 });
 const sales_report_id = props.saleReportId;
 const userId = props.userId;
@@ -276,7 +280,10 @@ const productSearchData = computed(() => salesReportsStore.products);
 /* console.log("products search", productSearchData.value); */
 const userData = salesReportsStore.user;
 /* console.log("userdata", userData); */
-const branchId = userData?.device?.reference_id || "";
+const branchId = props.branchId ||
+  userData?.device?.reference_id ||
+  userData?.device?.reference?.id ||
+  "";
 const dialog = ref(false);
 const searchQuery = ref("");
 const productSearch = ref("");

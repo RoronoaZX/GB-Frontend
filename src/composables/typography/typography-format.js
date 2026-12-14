@@ -12,18 +12,21 @@ export function typographyFormat() {
   };
 
   const formatFullname = (row) => {
+    if (!row) return "N/A";
+    if (typeof row === "string") return row.trim() || "N/A";
+    if (typeof row !== "object") return "N/A";
+
     const capitalize = (str) =>
       str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
 
-    const firstname = row.firstname
-      ? capitalize(row.firstname)
-      : "No Firstname";
+    const firstname = row.firstname ? capitalize(row.firstname) : "";
     const middlename = row.middlename
       ? capitalize(row.middlename).charAt(0) + "."
       : "";
-    const lastname = row.lastname ? capitalize(row.lastname) : "No Lastname";
+    const lastname = row.lastname ? capitalize(row.lastname) : "";
 
-    return `${firstname} ${middlename} ${lastname}`;
+    const fullname = `${firstname} ${middlename} ${lastname}`.replace(/\s+/g, " ").trim();
+    return fullname || "N/A";
   };
 
   const formatDate = (dateString) => {

@@ -37,11 +37,12 @@
           </q-input>
         </div>
         <div>
-          <AddingCredit
+        <AddingCredit
             :reports="creditReports"
             :user="props.user"
             :userId="userId"
             :saleReportId="salesReportId"
+            :branchId="props.branchId"
           />
         </div>
       </q-card-section>
@@ -120,6 +121,10 @@ const props = defineProps({
   userId: {
     type: Number,
     default: null, // Default to null if userId is not provided
+  },
+  branchId: {
+    type: [String, Number],
+    default: null,
   },
 });
 

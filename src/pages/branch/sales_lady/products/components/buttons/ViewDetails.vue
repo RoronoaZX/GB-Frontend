@@ -90,7 +90,7 @@
                   <div class="text-subtitle2 text-grey-7">Cashier</div>
                 </div>
                 <div class="text-h6 text-weight-medium">
-                  {{ formatFullname(productDetails?.employee || "No Cashier") }}
+                  {{ formatFullname(productDetails?.employee) }}
                 </div>
               </div>
             </div>

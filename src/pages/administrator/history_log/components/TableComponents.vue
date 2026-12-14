@@ -307,7 +307,6 @@ const columns = [
 .search-input {
   background: #f8fafc;
   border-radius: 8px;
-  padding: 0 12px;
   border: 1px solid #e2e8f0;
   transition: all 0.3s ease;
   width: 280px;

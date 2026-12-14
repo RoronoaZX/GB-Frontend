@@ -29,12 +29,15 @@
 
 <script setup>
 import { useQuasar } from "quasar";
+import { useRoute } from "vue-router";
 import CreditsReportDialog from "./CreditsReportDialog.vue";
 
 const props = defineProps(["sales_Reports"]);
 /* console.log("sales_Reports to send in creditsss", props.sales_Reports); */
 
 const $q = useQuasar();
+const route = useRoute();
+const branchId = route.params.id || route.params.branch_id || "";
 
 const handleCreditsDialog = (dataReports, userData, salesReportId, userId) => {
   $q.dialog({
@@ -44,6 +47,7 @@ const handleCreditsDialog = (dataReports, userData, salesReportId, userId) => {
       user: userData,
       salesReportId: salesReportId,
       userId: userId,
+      branchId: branchId,
     },
   });
 };
