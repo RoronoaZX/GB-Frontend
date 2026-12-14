@@ -191,8 +191,8 @@
             <template v-slot:body-cell-calculated_out="props">
               <q-td :props="props">
                 <q-badge
-                  :color="props.value < 0 ? 'red-2' : 'green-1'"
-                  :text-color="props.value < 0 ? 'red-10' : 'green-10'"
+                  :color="props.value < 0 ? 'red-2' : 'deep-purple-2'"
+                  :text-color="props.value < 0 ? 'red-10' : 'deep-purple-10'"
                   class="text-weight-bolder q-pa-sm"
                 >
                   {{ formatPrice(props.value) }}
@@ -271,8 +271,8 @@
                 </q-badge>
                 <q-badge
                   v-else-if="col.name === 'calculated_out'"
-                  color="green-2"
-                  text-color="green-10"
+                  color="deep-purple-3"
+                  text-color="deep-purple-10"
                   class="text-weight-bolder q-pa-sm"
                 > 
                   {{ formatPrice(totalCalculatedOut) }}
