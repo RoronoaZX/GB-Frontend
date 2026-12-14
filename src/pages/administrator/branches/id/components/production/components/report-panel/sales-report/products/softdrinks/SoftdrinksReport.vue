@@ -191,6 +191,17 @@
                 </q-badge>
               </q-td>
             </template>
+            <template v-slot:body-cell-calculated_out="props">
+              <q-td :props="props">
+                <q-badge
+                  :color="props.value < 0 ? 'red-2' : 'green-1'"
+                  :text-color="props.value < 0 ? 'red-10' : 'green-10'"
+                  class="text-weight-bolder q-pa-sm"
+                >
+                  {{ formatPrice(props.value) }}
+                </q-badge>
+              </q-td>
+            </template>
 
             <template v-slot:body-cell-status="props">
               <q-td :props="props">
@@ -240,6 +251,40 @@
                 </div>
               </q-td>
             </template>
+            <template v-slot:bottom-row="scope">
+              <q-tr 
+                v-if="filteredRows.length" class="total-bottom-row"
+              >
+                <q-td v-for="col in scope.cols"
+                :key=col.name
+                :class="`text-${col.align}`"
+                >
+                <span
+                v-if="col.name === 'name'"
+                class="text-weight-bold text-blue-grey-9"
+                >
+                  Total
+                </span>
+                <q-badge
+                  v-else-if="col.name === 'sales'"
+                  color="green-2"
+                  text-color="green-10"
+                  class="text-weight-bolder q-pa-sm"
+                >
+                  {{ formatPrice(overallTotal) }}
+                </q-badge>
+                <q-badge
+                v-else-if="col.name === 'calculated_out'"
+                color="green-2"
+                text-color="green-10"
+                class="text-weight-bolder q-pa-sm"
+                >
+                  {{ formatPrice(totalCalculatedOut) }}
+                </q-badge>
+                </q-td>
+              </q-tr>
+            </template>
+
           </q-table>
         </div>
       </q-card-section>
@@ -313,6 +358,14 @@ const reportLength = computed(() => filteredRows.value.length);
 
 const userReady = computed(() => !!userId.value);
 
+const calculatedSold = (row) => {
+  const stock = (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0)
+  return stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0))
+}
+
+const calculatedSales = (row) => calculatedSold(row) * (Number(row.price) || 0)
+const calculatedOutAmount = (row) =>  (Number(row.price) || 0) * (Number(row.out) || 0)
+
 const softdrinksReportColumns = [
   {
     name: "name",
@@ -360,29 +413,47 @@ const softdrinksReportColumns = [
     },
     align: "center",
   },
+  // {
+  //   name: "sold",
+  //   label: "Sold",
+  //   field: (row) => {
+  //     const stock =
+  //       (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
+  //     const sold =
+  //       stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
+  //     return sold;
+  //   },
+  //   align: "center",
+  // },
+  // {
+  //   name: "sales",
+  //   label: "Calculated Sales",
+  //   field: (row) => {
+  //     const stock =
+  //       (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
+  //     const sold =
+  //       stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
+  //     return sold * (Number(row.price) || 0);
+  //   },
+  //   align: "center",
+  // },
   {
-    name: "sold",
-    label: "Sold",
-    field: (row) => {
-      const stock =
-        (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
-      const sold =
-        stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
-      return sold;
-    },
-    align: "center",
+      name: "sold",
+      label: "Sold",
+      field: (row) => calculatedSold(row),
+      align: "center"
   },
   {
     name: "sales",
     label: "Calculated Sales",
-    field: (row) => {
-      const stock =
-        (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
-      const sold =
-        stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
-      return sold * (Number(row.price) || 0);
-    },
-    align: "center",
+    field: (row) => calculatedSales(row),
+    align: "center"
+  },
+  {
+    name: "calculated_out",
+    label: "Calculated Out",
+    field: (row) => calculatedOutAmount(row),
+    align: "center"
   },
   {
     name: "status",
@@ -500,6 +571,10 @@ const overallTotal = computed(() => {
   }, 0);
 });
 
+const totalCalculatedOut = computed(() => {
+  return filteredRows.value.reduce((acc, row) => acc + calculatedOutAmount(row), 0)
+})
+
 const handleGlobalUpdate = async (row, field, newVal) => {
   if (!userId.value) return;
 
@@ -583,5 +658,11 @@ const handleGlobalUpdate = async (row, field, newVal) => {
 
 .border-red {
   border: 1px solid #f44336;
+}
+
+.total-bottom-row td {
+  background-color: #f8f9fa;
+  border-top: 2px solid #e0e0e0;
+  font-weight: bold;
 }
 </style>

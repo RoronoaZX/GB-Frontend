@@ -501,38 +501,48 @@ const generateDocDefinition = (report) => {
     return report.credit_reports.flatMap((report) => report.credit_products);
   });
 
+  const mapProductReportRows = (items, entityKey, addedKey, outKey) =>
+    (items || []).map((item) => {
+      const beginnings = Number(item.beginnings || 0);
+      const added = Number(item[addedKey] || 0);
+      const remaining = Number(item.remaining || 0);
+      const out = Number(item[outKey] || 0);
+      const price = Number(item.price || 0);
+
+      const total = beginnings + added;
+      const sold = total - (remaining + out);
+      const sales = sold * price;
+      const calculated_out = out * price;
+
+      // If sales are negative, add to the charges accumulator
+      if (sales < 0) {
+        negativeSalesChargesTotal += Math.abs(sales);
+      }
+
+      const entityName = item[entityKey]?.name
+        ? capitalizeFirstLetter(item[entityKey].name)
+        : "N/A";
+
+      return {
+        ...item,
+        [entityKey]: { ...item[entityKey], name: entityName },
+        out,
+        total,
+        sold,
+        sales,
+        calculated_out,
+      };
+    });
+
   const productionTypes = [
     {
       title: "Bread Production",
-      data: (report.bread_reports || []).map((item) => {
-        const beginnings = Number(item.beginnings) || 0;
-        const newProduction = Number(item.new_production) || 0;
-        const remaining = Number(item.remaining) || 0;
-        const breadOut = Number(item.bread_out) || 0;
-        const price = Number(item.price) || 0;
-
-        const total = beginnings + newProduction;
-        const totalBreadDifference = remaining + breadOut;
-        const breadSold = total - totalBreadDifference;
-        const sales = breadSold * price;
-
-        // If sales are negative, add to the charges accumulator
-        if (sales < 0) {
-          negativeSalesChargesTotal += Math.abs(sales);
-        }
-
-        const breadName = item.bread?.name
-          ? capitalizeFirstLetter(item.bread.name)
-          : "N/A";
-
-        return {
-          ...item,
-          bread: { ...item.bread, name: breadName },
-          total,
-          sold: breadSold,
-          sales,
-        };
-      }),
+      data: mapProductReportRows(
+        report.bread_reports,
+        "bread",
+        "new_production",
+        "bread_out"
+      ),
       columns: [
         "bread.name",
         "beginnings",
@@ -541,40 +551,19 @@ const generateDocDefinition = (report) => {
         "out",
         "sold",
         "remaining",
+        "calculated_out",
         "sales",
       ],
-      totals: ["sales"],
+      totals: ["calculated_out", "sales"],
     },
     {
       title: "Selecta Production",
-      data: (report.selecta_reports || []).map((item) => {
-        const beginnings = Number(item.beginnings || 0);
-        const newStocks = Number(item.added_stocks || 0);
-        const selectaOut = Number(item.out || 0);
-        const remaining = Number(item.remaining || 0);
-        const price = Number(item.price || 0);
-
-        const total = beginnings + newStocks;
-        const totalSelectaDifference = remaining + selectaOut;
-        const sold = total - totalSelectaDifference;
-        const sales = sold * price;
-
-        if (sales < 0) {
-          negativeSalesChargesTotal += Math.abs(sales);
-        }
-
-        const selectaName = item.selecta?.name
-          ? capitalizeFirstLetter(item.selecta.name)
-          : "N/A";
-
-        return {
-          ...item,
-          selecta: { ...item.selecta, name: selectaName },
-          total,
-          sold,
-          sales,
-        };
-      }),
+      data: mapProductReportRows(
+        report.selecta_reports,
+        "selecta",
+        "added_stocks",
+        "out"
+      ),
       columns: [
         "selecta.name",
         "beginnings",
@@ -583,41 +572,19 @@ const generateDocDefinition = (report) => {
         "out",
         "sold",
         "remaining",
+        "calculated_out",
         "sales",
       ],
-      totals: ["sales"],
+      totals: ["calculated_out", "sales"],
     },
     {
       title: "Nestle Production",
-      data: (report.nestle_reports || []).map((item) => {
-        const beginnings = Number(item.beginnings || 0);
-        const newStocks = Number(item.added_stocks || 0);
-        const nestleOut = Number(item.out || 0);
-        const remaining = Number(item.remaining || 0);
-        const price = Number(item.price || 0);
-
-        const total = beginnings + newStocks;
-        const totalNestleDifference = remaining + nestleOut;
-        const sold = total - totalNestleDifference;
-        const sales = sold * price;
-
-        if (sales < 0) {
-          negativeSalesChargesTotal += Math.abs(sales);
-        }
-
-        const nestleName = item.nestle?.name
-          ? capitalizeFirstLetter(item.nestle.name)
-          : "N/A";
-
-        return {
-          ...item,
-          nestle: { ...item.nestle, name: nestleName },
-          total,
-          sold,
-          sales,
-        };
-      }),
-
+      data: mapProductReportRows(
+        report.nestle_reports,
+        "nestle",
+        "added_stocks",
+        "out"
+      ),
       columns: [
         "nestle.name",
         "beginnings",
@@ -626,40 +593,19 @@ const generateDocDefinition = (report) => {
         "out",
         "sold",
         "remaining",
+        "calculated_out",
         "sales",
       ],
-      totals: ["sales"],
+      totals: ["calculated_out", "sales"],
     },
     {
       title: "Softdrinks Production",
-      data: (report.softdrinks_reports || []).map((item) => {
-        const beginnings = Number(item.beginnings || 0);
-        const addedStocks = Number(item.added_stocks || 0);
-        const out = Number(item.out || 0);
-        const remaining = Number(item.remaining || 0);
-        const price = Number(item.price || 0);
-
-        const total = beginnings + addedStocks;
-        const totalSoftdrinksDifference = remaining + out;
-        const sold = total - totalSoftdrinksDifference;
-        const sales = sold * price;
-
-        if (sales < 0) {
-          negativeSalesChargesTotal += Math.abs(sales);
-        }
-
-        const softdrinksName = item.softdrinks.name
-          ? capitalizeFirstLetter(item.softdrinks.name)
-          : "N/A";
-
-        return {
-          ...item,
-          softdrinks: { ...item.softdrinks, name: softdrinksName },
-          total,
-          sold,
-          sales,
-        };
-      }),
+      data: mapProductReportRows(
+        report.softdrinks_reports,
+        "softdrinks",
+        "added_stocks",
+        "out"
+      ),
       columns: [
         "softdrinks.name",
         "beginnings",
@@ -668,40 +614,19 @@ const generateDocDefinition = (report) => {
         "out",
         "sold",
         "remaining",
+        "calculated_out",
         "sales",
       ],
-      totals: ["sales"],
+      totals: ["calculated_out", "sales"],
     },
     {
       title: "Other Products Production",
-      data: (report.other_products_reports || []).map((item) => {
-        const beginnings = Number(item.beginnings || 0);
-        const addedStocks = Number(item.added_stocks || 0);
-        const out = Number(item.out || 0);
-        const remaining = Number(item.remaining || 0);
-        const price = Number(item.price || 0);
-
-        const total = beginnings + addedStocks;
-        const totalOtherProductsDifference = remaining + out;
-        const sold = total - totalOtherProductsDifference;
-        const sales = sold * price;
-
-        if (sales < 0) {
-          negativeSalesChargesTotal += Math.abs(sales);
-        }
-
-        const otherProductName = item.other_products.name
-          ? capitalizeFirstLetter(item.other_products.name)
-          : "N/A";
-
-        return {
-          ...item,
-          other_products: { ...item.other_products, name: otherProductName },
-          total,
-          sold,
-          sales,
-        };
-      }),
+      data: mapProductReportRows(
+        report.other_products_reports,
+        "other_products",
+        "added_stocks",
+        "out"
+      ),
       columns: [
         "other_products.name",
         "beginnings",
@@ -710,9 +635,10 @@ const generateDocDefinition = (report) => {
         "out",
         "sold",
         "remaining",
+        "calculated_out",
         "sales",
       ],
-      totals: ["sales"],
+      totals: ["calculated_out", "sales"],
     },
     {
       title: "Cake Production",
