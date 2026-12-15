@@ -85,10 +85,10 @@
           </div>
 
           <template v-slot:action>
-            <q-qtn
+            <q-btn
               flat
               color="red-10"
-              :label="showErrors ? 'HideDetails' : 'View Errors'"
+              :label="showErrors ? 'Hide Details' : 'View Errors'"
               @click="showErrors = !showErrors"
             />
           </template>
@@ -117,7 +117,7 @@
             bordered
             :columns="nestleReportColumns"
             :rows="filteredRows"
-            row-key="qi"
+            row-key="id"
             class="inventory-table sticky-header-table shadow-2"
             :rows-per-page-options="[0]"
             hide-bottom
@@ -313,7 +313,7 @@ import AddingNestleReport from "./AddingNestleReport.vue";
 import { useRoute } from "vue-router";
 import { useUsersStore } from "src/stores/user";
 import { useProductionStore } from "src/stores/production";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { typographyFormat } from "src/composables/typography/typography-format";
 
 const { capitalizeFirstLetter, formatPrice, formatDate, formatFullname } =
@@ -348,7 +348,7 @@ const reportLength = computed(() => filteredRows.value.length);
 const userReady = computed(() => !!userId.value);
 
 const  calculatedSold = (row) => {
-  const stock = (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0)
+  const stock = (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
   return stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0))
 }
 
@@ -541,24 +541,24 @@ const filteredRows = computed(() => {
 
 const negativeSalesRows = computed(() => {
   return filteredRows.value
-    .map((row) => {
-      const stock = (Number(row.remaining) || 0) + (Number(row.out) || 0);
-      const sold =
-        stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
-      const salesAmount = sold * (Number(row.price) || 0);
-      return { ...row, salesAmount };
-    })
+    .map((row) => ({
+      ...row,
+      salesAmount: calculatedSales(row),
+    }))
     .filter((row) => row.salesAmount < 0);
 });
 
+watch(
+  () => negativeSalesRows.value.length,
+  (len) => {
+    showErrors.value = len > 0;
+  },
+  { immediate: true }
+);
+
 const overallTotal = computed(() => {
   return filteredRows.value.reduce((acc, row) => {
-    const stock =
-      (Number(row.beginnings) || 0) + (Number(row.added_stocks) || 0);
-    const sold =
-      stock - ((Number(row.remaining) || 0) + (Number(row.out) || 0));
-    const sales = sold * (Number(row.price) || 0);
-
+    const sales = calculatedSales(row);
     return sales > 0 ? acc + sales : acc;
   }, 0);
 });
@@ -645,12 +645,12 @@ const handleGlobalUpdate = async (row, field, newVal) => {
 }
 
 .error-table {
-  border: 1px solid #77b6f0;
+  border: 1px solid #ffcdd2;
   border-radius: 8px;
 }
 
 .border-red {
-  border: 1px solid #2387e5;
+  border: 1px solid #f44336;
 }
 .total-bottom-row td {
   background-color: #f8f9fa;
