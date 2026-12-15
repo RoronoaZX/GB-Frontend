@@ -176,7 +176,7 @@
 
 <script setup>
 import { date, useQuasar } from "quasar";
-import { ref, computed, watch, watchEffect } from "vue";
+import { ref, shallowRef, computed, watch, watchEffect } from "vue";
 import NegativeProductsDialog from "./sales-report/negative_products/NegativeProductsDialog.vue";
 import ProductsReport from "./sales-report/ProductsReport.vue";
 import DenominationReport from "./sales-report/DenominationReport.vue";
@@ -236,7 +236,7 @@ const maximizedToggle = ref(true);
 const printDialog = ref(false);
 const pdfUrl = ref("");
 const currentReport = ref(null);
-const currentDocDefinition = ref(null);
+const currentDocDefinition = shallowRef(null);
 
 const triggerDownload = () => {
   if (currentDocDefinition.value) {
