@@ -143,6 +143,8 @@ const hasSalesReports = computed(() => salesReports && salesReports.length > 0);
 
 const emit = defineEmits(["selectReport", "hide", "ok", "cancel"]); // Declare emits
 
+console.log("dfasdfasdfasdf")
+
 const tab = ref("bakerReport");
 const maximizedToggle = ref(true);
 const dialog = ref(false);

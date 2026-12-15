@@ -39,7 +39,7 @@ const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } =
 
 const props = defineProps(["reports"]);
 /* console.log("Print Report", props.reports); */
-
+console.log("Print Report", props.reports);
 const emit = defineEmits(["selectReport", "hide", "ok", "cancel"]);
 const maximizedToggle = ref(true);
 const dialog = ref(false);

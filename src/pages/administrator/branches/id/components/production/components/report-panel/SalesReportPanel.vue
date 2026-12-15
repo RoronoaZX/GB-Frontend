@@ -230,6 +230,8 @@ const reportsData = props.salesReport;
 /* console.log("reportsDatasssss", props.salesReport); */
 /* console.log("reportDatessssss", props.reportDate); */
 
+console.log("reportsDatasssss", props.salesReport);
+
 const maximizedToggle = ref(true);
 const printDialog = ref(false);
 const pdfUrl = ref("");
@@ -877,7 +879,8 @@ const generateDocDefinition = (report) => {
                 borderColor: ["#cbd5e1", "#cbd5e1", "#cbd5e1", "#cbd5e1"],
                 margin: [6, 8, 6, 8],
                 stack: [
-                  { text: "PREPARED BY (CASHIER):", fontSize: 7, bold: true, color: "#475569" },
+                  // { text: "PREPARED BY (CASHIER):", fontSize: 7, bold: true, color: "#475569" },
+                  { text: `PREPARED BY (${(report?.user?.employee?.position || report?.user?.employee?.designation || 'Sales Lady / Cashier').toUpperCase()}):`, fontSize: 7, bold: true, color: "#475569" },
                   { text: (report?.user?.employee ? formatFullname(report.user.employee) : (report?.user?.name || "Sales Lady / Cashier")).toUpperCase(), fontSize: 8.5, bold: true, color: "#0f172a", margin: [0, 10, 0, 1], alignment: "center" },
                   { text: "____________________________________", color: "#94a3b8", alignment: "center", margin: [0, 0, 0, 2] },
                   { text: "Signature Over Printed Name", fontSize: 6, color: "#64748b", italics: true, alignment: "center", margin: [0, 0, 0, 4] },

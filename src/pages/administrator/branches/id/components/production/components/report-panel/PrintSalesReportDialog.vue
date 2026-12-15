@@ -40,10 +40,12 @@ const emit = defineEmits(["selectReport", "hide", "ok", "cancel"]);
 const props = defineProps(["reports"]);
 const salesReport = props.reports;
 /* console.log("Print Sales Report", props.reports); */
-
+console.log("Print Sales Reportssssss", props.reports);
 const maximizedToggle = ref(true);
 const printDialog = ref(false);
 const pdfUrl = ref("");
+
+console.log("dfasdfasdfasdf")
 
 const formatDate = (dateString) => {
   return date.formatDate(dateString, "MMMM DD, YYYY");
