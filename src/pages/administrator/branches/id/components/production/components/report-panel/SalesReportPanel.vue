@@ -906,7 +906,7 @@ const generateDocDefinition = (report) => {
                 borderColor: ["#cbd5e1", "#cbd5e1", "#cbd5e1", "#cbd5e1"],
                 margin: [6, 8, 6, 8],
                 stack: [
-                  { text: "APPROVED BY (ADMIN / OWNER):", fontSize: 7, bold: true, color: "#475569" },
+                  { text: "APPROVED BY (ADMIN):", fontSize: 7, bold: true, color: "#475569" },
                   { text: " ", fontSize: 8.5, bold: true, color: "#0f172a", margin: [0, 10, 0, 1], alignment: "center" },
                   { text: "____________________________________", color: "#94a3b8", alignment: "center", margin: [0, 0, 0, 2] },
                   { text: "Signature Over Printed Name", fontSize: 6, color: "#64748b", italics: true, alignment: "center", margin: [0, 0, 0, 4] },
