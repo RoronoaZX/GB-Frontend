@@ -479,6 +479,9 @@ const formatAmount = (price) => {
   }).format(price);
   return formattedAmount.replace("₱", "₱\t");
 };
+
+// This line of code is for pdf document generation (SALES REPORT)
+
 const generateDocDefinition = (report) => {
   // Initialize a variable to track the cost of negative sales (missing inventory)
   let negativeSalesChargesTotal = 0;
@@ -655,7 +658,8 @@ const generateDocDefinition = (report) => {
       totals: ["cake_report.price"],
     },
   ];
-
+   
+  
   const expensesReport = report.expenses_reports || [];
   const creditReport = allCreditProducts.value || [];
   const denominationTotal = report.denomination_total || 0;
