@@ -738,8 +738,8 @@ const generateDocDefinition = (report) => {
     return total + typeTotal;
   }, 0);
 
-  // 3. Expected Cash
-  const expectedCash = totalProductSales - (expensesTotal + creditTotal);
+  // 3. Expected Cash (Total Sales - Product Out Amount - Expenses - Credits) 
+  const expectedCash = totalProductSales - ( expensesTotal + creditTotal);
 
   // 4. Overage or Shortage
   let overTotal = 0;
