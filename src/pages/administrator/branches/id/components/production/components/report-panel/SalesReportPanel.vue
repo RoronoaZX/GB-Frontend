@@ -727,7 +727,7 @@ const generateDocDefinition = (report) => {
     return total + typeTotal;
   }, 0);
 
-  // 2. Total Product Out Amlount (sum of calculated_out for all product categories)
+  // 2. Total Product Out Amlount (sum of calculated_out for all product categories------)
   const totalProductOutAmount = productionTypes
   .filter((type) => type.title !== "Cake Production")
   .reduce((total, type) => {
