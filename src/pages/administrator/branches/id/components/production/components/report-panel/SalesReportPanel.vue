@@ -727,10 +727,21 @@ const generateDocDefinition = (report) => {
     return total + typeTotal;
   }, 0);
 
-  // 2. Expected Cash
+  // 2. Total Product Out Amlount (sum of calculated_out for all product categories)
+  const totalProductOutAmount = productionTypes
+  .filter((type) => type.title !== "Cake Production")
+  .reduce((total, type) => {
+    const typeTotal = type.data.reduce(
+      (sum, item) => sum + Number(item.calculated_out || 0),
+      0
+    );
+    return total + typeTotal;
+  }, 0);
+
+  // 3. Expected Cash
   const expectedCash = totalProductSales - (expensesTotal + creditTotal);
 
-  // 3. Overage or Shortage
+  // 4. Overage or Shortage
   let overTotal = 0;
   let shortageAmount = 0;
 
@@ -740,7 +751,7 @@ const generateDocDefinition = (report) => {
     shortageAmount = expectedCash - denominationTotal;
   }
 
-  // 4. Final Charges = Cash Shortage + Negative Inventory Discrepancies
+  // 5. Final Charges = Cash Shortage + Negative Inventory Discrepancies
   const finalCharges = shortageAmount + negativeSalesChargesTotal;
 
   // Sync with API refs
@@ -777,6 +788,18 @@ const generateDocDefinition = (report) => {
             style: "tableData",
             alignment: "right",
           },
+        ],
+        [
+          {
+            text: "Total Product Out Amount",
+            style: "tableHeader",
+            alignment: "left",
+          },
+          {
+            text: formatAmount(totalProductOutAmount),
+            style: "tableData",
+            alignment: "right",
+          }
         ],
         [
           { text: "Total Expenses", style: "tableHeader", alignment: "left" },
