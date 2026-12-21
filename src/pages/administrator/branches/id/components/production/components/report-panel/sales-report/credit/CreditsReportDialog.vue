@@ -13,16 +13,12 @@
       <!-- =============================================== -->
 
       <q-card-section class="credits-header">
-
         <div class="row items-center justify-between no-wrap">
 
           <div class="row items-center no-wrap">
 
             <div class="header-icon">
-              <q-icon
-                name="credit_card"
-                size="32px"
-              />
+              <q-icon name="credit_card" size="32px" />
             </div>
 
             <div class="header-divider"></div>
@@ -48,21 +44,17 @@
             class="close-btn"
             v-close-popup
           >
-            <q-tooltip
-              class="bg-blue-grey-9"
-              :delay="200"
-            >
+            <q-tooltip class="bg-blue-grey-9" :delay="200">
               Close
             </q-tooltip>
           </q-btn>
 
         </div>
-
       </q-card-section>
 
 
       <!-- =============================================== -->
-      <!-- SEARCH & ADD CREDITS                             -->
+      <!-- SEARCH & ADD CREDITS                            -->
       <!-- =============================================== -->
 
       <q-card-section class="credits-toolbar">
@@ -87,6 +79,14 @@
                 <q-icon
                   name="search"
                   color="primary"
+                />
+              </template>
+
+              <template v-slot:append v-if="hasSearch">
+                <q-icon
+                  name="filter_alt"
+                  color="primary"
+                  size="18px"
                 />
               </template>
 
@@ -151,16 +151,19 @@
 
 
       <!-- =============================================== -->
-      <!-- CREDITS TABLE                                   -->
+      <!-- CREDITS TABLE SECTION                           -->
       <!-- =============================================== -->
 
       <q-card-section class="credits-table-section">
 
         <div class="credits-table-wrapper">
 
+          <!-- =========================================== -->
+          <!-- TABLE: SHOW WHEN RESULTS EXIST              -->
+          <!-- =========================================== -->
+
           <q-table
-            :filter="filter"
-            :virtual-scroll-sticky-size-start="48"
+            v-if="filteredRows.length > 0"
             flat
             :columns="creditProductsColumn"
             :rows="filteredRows"
@@ -297,31 +300,101 @@
 
             </template>
 
+          </q-table>
 
-            <!-- EMPTY STATE -->
-            <template v-slot:no-data>
 
-              <div class="full-width column flex-center q-pa-xl">
+          <!-- =========================================== -->
+          <!-- EMPTY STATE: NO RESULTS                     -->
+          <!-- =========================================== -->
 
-                <q-icon
-                  name="credit_card"
-                  size="55px"
-                  color="blue-grey-3"
-                />
+          <div
+            v-else
+            class="credits-empty-state"
+          >
 
-                <div class="text-subtitle1 text-weight-bold q-mt-md">
-                  No Credit Records Found
+            <div class="empty-state-content">
+
+              <!-- ICON -->
+              <div class="empty-icon-wrapper">
+
+                <div class="empty-icon-inner">
+
+                  <q-icon
+                    :name="
+                      hasSearch
+                        ? 'search_off'
+                        : 'receipt_long'
+                    "
+                    size="42px"
+                  />
+
                 </div>
 
-                <div class="text-caption text-grey-6 q-mt-xs">
-                  No employee credit transactions match your search.
-                </div>
+                <span class="empty-icon-dot dot-one"></span>
+
+                <span class="empty-icon-dot dot-two"></span>
 
               </div>
 
-            </template>
 
-          </q-table>
+              <!-- TITLE -->
+              <div class="empty-title">
+
+                {{
+                  hasSearch
+                    ? 'No Matching Results'
+                    : 'No Credit Records Found'
+                }}
+
+              </div>
+
+
+              <!-- DESCRIPTION -->
+              <div class="empty-description">
+
+                <template v-if="hasSearch">
+
+                  We couldn't find any credit records matching
+                  <strong class="empty-search-term">
+                    "{{ String(filter).trim() }}"
+                  </strong>.
+
+                </template>
+
+                <template v-else>
+
+                  There are currently no employee credit
+                  transactions available.
+
+                </template>
+
+              </div>
+
+
+              <!-- CLEAR SEARCH -->
+              <q-btn
+                v-if="hasSearch"
+                unelevated
+                no-caps
+                rounded
+                icon="refresh"
+                label="Clear Search"
+                class="empty-clear-btn"
+                @click="clearSearch"
+              />
+
+
+              <!-- HELPER TEXT -->
+              <div
+                v-if="hasSearch"
+                class="empty-helper"
+              >
+                Check your spelling or try another keyword.
+              </div>
+
+            </div>
+
+          </div>
 
         </div>
 
@@ -429,28 +502,28 @@ const props = defineProps({
 
   reports: {
     type: Array,
-    default: () => [],
+    default: () => []
   },
 
   user: {
     type: Object,
-    default: () => ({}),
+    default: () => ({})
   },
 
   salesReportId: {
     type: Number,
-    default: null,
+    default: null
   },
 
   userId: {
     type: Number,
-    default: null,
+    default: null
   },
 
   branchId: {
     type: [String, Number],
-    default: null,
-  },
+    default: null
+  }
 
 });
 
@@ -462,8 +535,30 @@ const props = defineProps({
 const filter = ref("");
 
 const pagination = ref({
-  rowsPerPage: 0,
+  rowsPerPage: 0
 });
+
+
+// ================================================
+// SEARCH STATE
+// ================================================
+
+const hasSearch = computed(() => {
+
+  return String(filter.value ?? "").trim().length > 0;
+
+});
+
+
+// ================================================
+// CLEAR SEARCH
+// ================================================
+
+const clearSearch = () => {
+
+  filter.value = "";
+
+};
 
 
 // ================================================
@@ -483,30 +578,68 @@ const creditReports = computed(() => {
 // FLATTEN CREDIT PRODUCTS
 // ================================================
 
-const filteredRows = computed(() => {
+const allCreditRows = computed(() => {
 
   return creditReports.value.flatMap((report) => {
 
+    const products = Array.isArray(report.credit_products)
+      ? report.credit_products
+      : [];
+
+    return products.map((product) => {
+
+      const pieces = Number(product.pieces) || 0;
+
+      const price = Number(product.price) || 0;
+
+      const totalAmount = pieces * price;
+
+      return {
+
+        ...product,
+
+        total_amount: totalAmount
+
+      };
+
+    });
+
+  });
+
+});
+
+
+// ================================================
+// FILTERED CREDIT ROWS
+// ================================================
+
+const filteredRows = computed(() => {
+
+  const rows = allCreditRows.value;
+
+  const keyword = String(filter.value ?? "")
+    .trim()
+    .toLowerCase();
+
+  // No search: return all records
+  if (!keyword) {
+    return rows;
+  }
+
+  // Search employee and product
+  return rows.filter((row) => {
+
+    const employeeName = String(
+      formatFullname(row.credit_user_id) || ""
+    ).toLowerCase();
+
+    const productName = String(
+      row.product?.name || ""
+    ).toLowerCase();
+
     return (
-
-      report.credit_products?.map((product) => {
-
-        const pieces = Number(product.pieces) || 0;
-
-        const price = Number(product.price) || 0;
-
-        const totalAmount = pieces * price;
-
-        return {
-
-          ...product,
-
-          total_amount: totalAmount,
-
-        };
-
-      }) || []
-
+      employeeName.includes(keyword) ||
+      productName.includes(keyword)
     );
 
   });
@@ -528,7 +661,7 @@ const creditProductsColumn = [
     },
     align: "center",
     sortable: true,
-    headerStyle: "width: 25%",
+    headerStyle: "width: 25%"
   },
 
   {
@@ -539,7 +672,7 @@ const creditProductsColumn = [
     },
     align: "center",
     sortable: true,
-    headerStyle: "width: 25%",
+    headerStyle: "width: 25%"
   },
 
   {
@@ -548,7 +681,7 @@ const creditProductsColumn = [
     field: (row) => Number(row.pieces) || 0,
     align: "center",
     sortable: true,
-    headerStyle: "width: 12%",
+    headerStyle: "width: 12%"
   },
 
   {
@@ -557,7 +690,7 @@ const creditProductsColumn = [
     field: (row) => Number(row.price) || 0,
     align: "center",
     sortable: true,
-    headerStyle: "width: 17%",
+    headerStyle: "width: 17%"
   },
 
   {
@@ -566,8 +699,8 @@ const creditProductsColumn = [
     field: (row) => Number(row.total_amount) || 0,
     align: "center",
     sortable: true,
-    headerStyle: "width: 21%",
-  },
+    headerStyle: "width: 21%"
+  }
 
 ];
 
@@ -594,7 +727,6 @@ const overallTotal = computed(() => {
 });
 
 </script>
-
 
 <style lang="scss" scoped>
 
@@ -658,13 +790,10 @@ const overallTotal = computed(() => {
 .header-icon {
 
   width: 58px;
-
   height: 58px;
 
   display: flex;
-
   align-items: center;
-
   justify-content: center;
 
   border-radius: 16px;
@@ -681,7 +810,6 @@ const overallTotal = computed(() => {
 .header-divider {
 
   width: 2px;
-
   height: 48px;
 
   margin: 0 22px;
@@ -738,48 +866,66 @@ const overallTotal = computed(() => {
 }
 
 
+// ================================================
+// SEARCH INPUT
+// ================================================
+
 .credits-search {
+
   width: 100%;
 
   :deep(.q-field__control) {
+
     min-height: 46px;
     height: 46px;
+
     border-radius: 13px;
+
     background: #f9fbff;
+
   }
 
-  // Default and active borders
   :deep(.q-field__control:before),
   :deep(.q-field__control:after) {
+
     border-radius: 13px;
+
   }
 
-  // Default border
   :deep(.q-field__control:before) {
+
     border: 1px solid #dce5f1;
+
   }
 
-  // Hover effect
   :deep(.q-field__control:hover:before) {
+
     border-color: #8cb5ed;
+
   }
 
-  // Focused border
   :deep(.q-field--focused .q-field__control:after) {
+
     border: 2px solid #2583d8;
+
     border-radius: 13px;
+
   }
 
-  // Input text
   :deep(.q-field__native) {
+
     font-size: 13px;
+
     color: #263b59;
+
   }
 
-  // Search icon
   :deep(.q-field__prepend) {
+
     padding-right: 8px;
+
   }
+
 }
 
 
@@ -899,19 +1045,242 @@ const overallTotal = computed(() => {
 
 
 // ================================================
+// MODERN EMPTY STATE
+// ================================================
+
+.credits-empty-state {
+
+  min-height: 390px;
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 30px 20px;
+
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      #f0f6ff 0%,
+      #ffffff 68%
+    );
+
+}
+
+
+.empty-state-content {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  text-align: center;
+
+  max-width: 400px;
+
+  width: 100%;
+
+}
+
+
+// ICON WRAPPER
+
+.empty-icon-wrapper {
+
+  position: relative;
+
+  width: 105px;
+  height: 100px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 15px;
+
+}
+
+
+.empty-icon-inner {
+
+  width: 78px;
+  height: 78px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 25px;
+
+  color: #2878cc;
+
+  background: linear-gradient(
+    145deg,
+    #eaf3ff,
+    #d9eaff
+  );
+
+  border: 1px solid #d5e6fa;
+
+  box-shadow:
+    0 10px 25px rgba(40, 120, 204, 0.10),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+
+}
+
+
+// DECORATIVE DOTS
+
+.empty-icon-dot {
+
+  position: absolute;
+
+  border-radius: 50%;
+
+}
+
+
+.dot-one {
+
+  width: 11px;
+  height: 11px;
+
+  right: 5px;
+  top: 10px;
+
+  background: #a8cdf5;
+
+}
+
+
+.dot-two {
+
+  width: 7px;
+  height: 7px;
+
+  left: 8px;
+  bottom: 12px;
+
+  background: #c3ddf9;
+
+}
+
+
+// EMPTY TITLE
+
+.empty-title {
+
+  font-size: 18px;
+
+  font-weight: 800;
+
+  color: #1e3a60;
+
+  letter-spacing: -0.4px;
+
+}
+
+
+// EMPTY DESCRIPTION
+
+.empty-description {
+
+  margin-top: 9px;
+
+  max-width: 360px;
+
+  color: #8493a8;
+
+  font-size: 12px;
+
+  line-height: 1.7;
+
+}
+
+
+.empty-search-term {
+
+  color: #286db3;
+
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+// CLEAR SEARCH BUTTON
+
+.empty-clear-btn {
+
+  margin-top: 20px;
+
+  min-height: 36px;
+
+  padding: 7px 20px;
+
+  color: white;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  background: linear-gradient(
+    120deg,
+    #0757bc,
+    #2583d8
+  );
+
+  box-shadow:
+    0 5px 15px rgba(37, 131, 216, 0.20);
+
+  transition: all 0.25s ease;
+
+  &:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 8px 18px rgba(37, 131, 216, 0.25);
+
+  }
+
+}
+
+
+// HELPER TEXT
+
+.empty-helper {
+
+  margin-top: 13px;
+
+  font-size: 11px;
+
+  color: #a0aec0;
+
+}
+
+
+// ================================================
 // EMPLOYEE
 // ================================================
 
 .employee-avatar {
 
   width: 29px;
-
   height: 29px;
 
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
   margin-right: 9px;
@@ -1025,12 +1394,11 @@ const overallTotal = computed(() => {
 
   border-radius: 17px;
 
-  background:
-    linear-gradient(
-      110deg,
-      #e9f2ff 0%,
-      #dceaff 100%
-    );
+  background: linear-gradient(
+    110deg,
+    #e9f2ff 0%,
+    #dceaff 100%
+  );
 
   border: 1px solid #d3e3fa;
 
@@ -1040,13 +1408,11 @@ const overallTotal = computed(() => {
 .total-icon {
 
   width: 52px;
-
   height: 52px;
 
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
   flex-shrink: 0;
@@ -1063,7 +1429,6 @@ const overallTotal = computed(() => {
 .total-divider {
 
   width: 2px;
-
   height: 42px;
 
   background: #b3c9e9;
@@ -1108,12 +1473,11 @@ const overallTotal = computed(() => {
 
   border-radius: 12px;
 
-  background:
-    linear-gradient(
-      120deg,
-      #073b88,
-      #1263c4
-    );
+  background: linear-gradient(
+    120deg,
+    #073b88,
+    #1263c4
+  );
 
   color: #ffffff;
 
@@ -1158,7 +1522,6 @@ const overallTotal = computed(() => {
   .header-icon {
 
     width: 45px;
-
     height: 45px;
 
   }
@@ -1276,6 +1639,29 @@ const overallTotal = computed(() => {
     text-align: center;
 
     font-size: 19px;
+
+  }
+
+
+  .credits-empty-state {
+
+    min-height: 320px;
+
+    padding: 25px 15px;
+
+  }
+
+
+  .empty-title {
+
+    font-size: 16px;
+
+  }
+
+
+  .empty-description {
+
+    font-size: 11px;
 
   }
 
