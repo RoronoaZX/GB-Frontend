@@ -1,1 +1,0 @@
-import{u as e}from"./use-panel.de4d7178.js";import{h as r,k as l,l as o}from"./index.0bd5c97d.js";var n=r({name:"QTabPanel",props:e,setup(s,{slots:a}){return()=>l("div",{class:"q-tab-panel",role:"tabpanel"},o(a.default))}});export{n as Q};
