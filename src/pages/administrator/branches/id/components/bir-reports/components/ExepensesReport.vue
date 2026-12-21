@@ -1,100 +1,205 @@
+
 <template>
-  <div class="row justify-between q-ma-sm">
-    <div>From: {{ formatDateToCustomString(startDate) }}</div>
-    <div>To: {{ formatDateToCustomString(endDate) }}</div>
-  </div>
-  <div class="row justify-between q-mt-md q-mb-sm">
-    <div>
-      <div class="row">
-        <q-btn
-          padding="sm md"
-          size="sm"
-          dense
-          flat
-          label="prev"
-          icon="arrow_back_ios_new"
-          @click="onPrev"
-        />
-        <!-- @click="onPrev" -->
-        <q-separator vertical />
-        <q-btn padding="sm md" size="sm" dense flat @click="onCurrent">
-          <!-- @click="onCurrent" -->
-          CURRENT
-        </q-btn>
-        <q-separator vertical />
-        <q-btn
-          padding="sm md"
-          size="sm"
-          dense
-          flat
-          label="next"
-          icon="arrow_forward_ios"
-          @click="onNext"
-        />
-        <!-- @click="onNext" -->
+  <div class="expenses-report">
+
+    <!-- DATE RANGE -->
+    <div class="report-date-row">
+      <div class="date-information">
+        <q-icon name="calendar_month" />
+        <span class="date-label">From:</span>
+        <strong>{{ formatDateToCustomString(startDate) }}</strong>
+      </div>
+
+      <div class="date-information">
+        <q-icon name="event" />
+        <span class="date-label">To:</span>
+        <strong>{{ formatDateToCustomString(endDate) }}</strong>
       </div>
     </div>
-    <div>
-      <!-- <q-btn
-        padding="sm md"
-        size="sm"
-        icon="print"
-        dense
-        label="PRINT"
-        class="gradient-btn text-white"
-        @click="generatePDF"
-      /> -->
-      <q-btn
-        padding="sm md"
-        size="sm"
-        icon="download"
-        dense
-        label="EXCEL"
-        class="gradient-btn text-white q-ml-sm"
-        @click="downloadExcel"
-      />
-      <!-- @click="openDialog" -->
-    </div>
-  </div>
-  <!-- Skeletal Loading Table -->
-  <div v-if="loading" class="q-pa-sm">
-    <q-markup-table flat class="table-container">
-      <thead>
-        <tr>
-          <th v-for="col in branchBirReports" :key="col.name" class="text-center">
-            <q-skeleton type="text" width="60%" class="q-mx-auto" />
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="n in 5" :key="n">
-          <td v-for="col in branchBirReports" :key="col.name" class="text-center">
-            <q-skeleton type="text" width="50%" class="q-mx-auto" />
-          </td>
-        </tr>
-      </tbody>
-    </q-markup-table>
-  </div>
 
-  <div v-else>
-    <div v-if="birReports.length === 0" class="data-error">
-      <q-icon name="warning" color="warning" size="4em" />
-      <div class="q-ml-sm text-h6">No data available</div>
+    <!-- TOOLBAR -->
+    <div class="report-toolbar">
+
+      <!-- DATE NAVIGATION -->
+      <div class="date-navigation">
+
+        <q-btn
+          flat
+          no-caps
+          dense
+          class="navigation-btn"
+          icon="chevron_left"
+          label="PREV"
+          @click="onPrev"
+        />
+
+        <q-separator vertical class="toolbar-divider" />
+
+        <q-btn
+          flat
+          no-caps
+          dense
+          class="navigation-btn current-btn"
+          icon="today"
+          label="CURRENT"
+          @click="onCurrent"
+        />
+
+        <q-separator vertical class="toolbar-divider" />
+
+        <q-btn
+          flat
+          no-caps
+          dense
+          class="navigation-btn"
+          icon-right="chevron_right"
+          label="NEXT"
+          @click="onNext"
+        />
+
+      </div>
+
+      <!-- EXPORT ACTION -->
+      <div class="report-actions">
+        <q-btn
+          no-caps
+          unelevated
+          icon="download"
+          label="EXCEL"
+          class="excel-btn"
+          @click="downloadExcel"
+        />
+      </div>
+
     </div>
-    <q-table
-      v-else
-      class="table-container sticky-header"
-      :columns="branchBirReports"
-      :rows="birReports"
-      row-key="name"
-      v-model:pagination="pagination"
-      :rows-per-page-options="[0]"
-      separator="cell"
-      hide-bottom
-    >
-    </q-table>
+
+    <!-- LOADING STATE -->
+    <div v-if="loading" class="table-loading">
+
+      <q-markup-table flat class="modern-table">
+        <thead>
+          <tr>
+            <th
+              v-for="col in branchBirReports"
+              :key="col.name"
+              class="text-center"
+            >
+              <q-skeleton
+                type="text"
+                width="60%"
+                class="q-mx-auto"
+              />
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr v-for="n in 5" :key="n">
+            <td
+              v-for="col in branchBirReports"
+              :key="col.name"
+              class="text-center"
+            >
+              <q-skeleton
+                type="text"
+                width="50%"
+                class="q-mx-auto"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </q-markup-table>
+
+    </div>
+
+    <!-- REPORT CONTENT -->
+    <div v-else>
+
+      <!-- EMPTY STATE -->
+      <div
+        v-if="birReports.length === 0"
+        class="empty-state"
+      >
+
+        <div class="empty-icon">
+          <q-icon name="payments" size="42px" />
+          <q-icon
+            name="search"
+            size="19px"
+            class="empty-search-icon"
+          />
+        </div>
+
+        <div class="empty-title">
+          No expense records found
+        </div>
+
+        <div class="empty-description">
+          There are no expense records for the selected date range.
+        </div>
+
+        <div class="empty-hint">
+          <q-icon name="info_outline" size="15px" />
+          Try selecting another month to view expense records.
+        </div>
+
+      </div>
+
+      <!-- EXPENSES TABLE -->
+      <q-table
+        v-else
+        flat
+        class="modern-table"
+        :columns="branchBirReports"
+        :rows="birReports"
+        v-model:pagination="pagination"
+        :rows-per-page-options="[0]"
+        separator="horizontal"
+        hide-bottom
+      >
+
+        <!-- DATE -->
+        <template v-slot:body-cell-date="props">
+          <q-td :props="props" align="center">
+            <div class="date-cell">
+              <q-icon
+                name="calendar_today"
+                size="15px"
+                color="grey-6"
+              />
+              <span>
+                {{ formatDate(props.row.created_at) }}
+              </span>
+            </div>
+          </q-td>
+        </template>
+
+        <!-- DESCRIPTION -->
+        <template v-slot:body-cell-description="props">
+          <q-td :props="props" align="left">
+            <span class="description-cell">
+              {{ (props.row.description || '—').toUpperCase() }}
+            </span>
+          </q-td>
+        </template>
+
+        <!-- GROSS -->
+        <template v-slot:body-cell-amount="props">
+          <q-td :props="props" align="right">
+            <span class="amount-cell">
+              {{ formatPrice(props.row.amount) }}
+            </span>
+          </q-td>
+        </template>
+
+      </q-table>
+
+    </div>
+
   </div>
 </template>
+
+
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { useBirReportsStore } from "src/stores/bir-reports";
@@ -385,22 +490,265 @@ const downloadExcel = () => {
 };
 </script>
 
+
+
 <style lang="scss" scoped>
-.gradient-btn {
-  background: linear-gradient(45deg, #037f60, #08c388);
-  // background: linear-gradient(45deg, #103432, #2575fc);
-  border: none;
+.vat-report {
+  width: 100%;
+  background: #ffffff;
+  color: #26364b;
 }
-.spinner-wrapper {
-  min-height: 40vh;
+
+/* DATE RANGE */
+
+.report-date-row {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 4px;
+  margin-bottom: 12px;
 }
-.data-error {
-  min-height: 40vh;
+
+.date-information .q-icon {
+  color: #7b8da6;
+  font-size: 19px;
+}
+
+.date-label {
+  color: #8793a3;
+}
+
+.date-information strong {
+  font-weight: 650;
+  color: #26364b;
+}
+
+/* TOOLBAR */
+
+.report-toolbar {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 5px 0 18px;
+  margin-bottom: 12px;
 }
+
+.date-navigation,
+.report-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navigation-btn {
+  min-height: 3px;
+  padding: 0 12px;
+  color: #53647a;
+  border-radius: 7px;
+  font-size:12px;
+  font-weight: 0.3px;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+}
+
+.current-btn {
+  color: #1769d2;
+  font-weight: 750;
+}
+
+.toolbar-divider {
+  height: 25px;
+  background: #e4e9f0;
+}
+
+/* EXCEL */
+
+.excel-btn {
+  min-height: 39px;
+  padding: 0 19px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #079d78, #087d61);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  box-shadow: 0 3px 8px rgba(8, 125, 97, 0.16);
+  transition: all 0.2s ease;
+}
+
+/* TABLE */
+
+.modern-table {
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.modern-table :deep(thead tr) {
+  background: #f5f8fc;
+}
+
+.modern-table :deep(thead th) {
+  height: 49px;
+  padding: 12px 14px;
+  color: #53647a;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid #e6ebf2;
+  white-space: nowrap;
+}
+
+.modern-table :deep(tbody td) {
+  height: 53px;
+  padding: 10px 14px;
+  color: #46566c;
+  font-size: 12px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.modern-table :deep(tbody tr) {
+  transition: background 0.2s ease;
+}
+
+.modern-table :deep(tbody tr:hover) {
+  background: #f7afff;
+}
+
+.modern-table :deep(.q-table__middle) {
+  overflow-x: auto
+}
+
+.editable-cell {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.editable-cell:hover {
+  color: #1769d2;
+}
+
+.amount-cell {
+  font-weight: 700;
+  color: #1769d2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 15px;
+}
+
+.empty-icon {
+  width: 78px;
+  height: 78px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 17px;
+  color: #7296c9;
+  background: #f0f5f9;
+  border-radius: 22px;
+}
+
+.empty-search-icon {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  padding: 5px;
+  color: #ffffff;
+  background: #4b8bdc;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+
+.empty-title {
+  font-size: 19px;
+  font-weight: 750;
+  color: #34445b;
+  margin-bottom: 7px;
+}
+
+.empty-description {
+  font-size: 13px;
+  color: #8a96a7;
+  line-height: 1.6;
+}
+
+.empty-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 17px;
+  color: #8291a5;
+  font-size: 11px;
+}
+
+/* LOADING */
+
+.table-loading {
+  width: 100%;
+  padding: 12px 0;
+}
+
+.table-loading :deep(.q-markup-table) {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .report-date-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .report-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .date.navigation {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .navigation-btn {
+    padding: 0 8px;
+  }
+
+  .modern-table :deep(thead th),
+  .modern-table :deep(tbody td) {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .empty-state {
+    min-height: 300px;
+  }
+}
+
 </style>
+
+
