@@ -789,41 +789,60 @@ const overallTotal = computed(() => {
 
 
 .expenses-search {
-
   width: 100%;
 
   :deep(.q-field__control) {
-
     min-height: 46px;
-
+    height: 46px;
     border-radius: 13px;
-
     background: #f9fbff;
-
   }
 
+  // DEFAULT BORDER - GREY
+
+  :deep(.q-field__control::before) {
+    border: 1.5px solid #dce5f1 !important;
+    border-radius: 13px;
+    opacity: 1;
+    transition: border-color 0.25s ease;
+  }
+
+  // HOVER - LIGHT GREY
+  :deep(.q-field__control:hover::before) {
+    border-color: #b8c6d9 !important;
+  }
+
+  // FOCUS BORDER - HIDDEN BY DEFAULT
+  :deep(.q-field__control::after) {
+    border: 2px solid #287acb !important;
+    border-radius: 13px;
+    opacity: 0;
+    transform: scale3d(0, 1, 1);
+    transition: 
+      transform 0.25s ease,
+      opacity 0.25s ease;
+  }
+
+  // SHOW BLUE BORDER ONLY WHEN FOCUSED
+  :deep(.q-field--focused .q-field__control::after) {
+    opacity: 1;
+    transform: scale3d(1,1,1);
+  }
+
+  // INPUT TEXT
   :deep(.q-field__native) {
-
     font-size: 13px;
-
     color: #263b59;
-
+    padding-left: 4px;
   }
 
-  :deep(.q-field__control:before) {
-
-    border-color: #dce5f1;
-
+  // SEARCH ICON
+  :deep(.q-field__prepend) {
+    color: #287acb;
   }
 
-  :deep(.q-field__control:hover:before) {
-
-    border-color: #8cb5ed;
-
-  }
 
 }
-
 
 // =====================================================
 // TABLE SECTION

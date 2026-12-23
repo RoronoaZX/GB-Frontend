@@ -455,18 +455,10 @@
 
 import AddingCredit from "./AddingCredit.vue";
 
-import {
-  useDialogPluginComponent
-} from "quasar";
+import { useDialogPluginComponent } from "quasar";
+import { ref, computed } from "vue";
 
-import {
-  ref,
-  computed
-} from "vue";
-
-import {
-  typographyFormat
-} from "src/composables/typography/typography-format";
+import { typographyFormat } from "src/composables/typography/typography-format";
 
 
 // ================================================
@@ -484,14 +476,9 @@ const {
 // DIALOG PLUGIN
 // ================================================
 
-const {
-  dialogRef,
-  onDialogHide
-} = useDialogPluginComponent();
+const { dialogRef, onDialogHide } = useDialogPluginComponent();
 
-defineEmits([
-  ...useDialogPluginComponent.emits
-]);
+defineEmits([ ...useDialogPluginComponent.emits]);
 
 
 // ================================================

@@ -1,6 +1,5 @@
-
 <template>
-  <q-dialog
+  <q-dialog 
     ref="dialogRef"
     @hide="onDialogHide"
     transition-show="scale"
@@ -9,12 +8,14 @@
     <q-card class="denomination-dialog">
 
       <!-- ================= HEADER ================= -->
-      <q-card-section class="denomination-header">
+       <q-card-section class="denomination-header">
+
         <div class="row items-center justify-between no-wrap">
 
           <div class="row items-center no-wrap">
+
             <div class="header-icon">
-              <q-icon
+              <q-icon 
                 name="account_balance_wallet"
                 size="32px"
               />
@@ -24,15 +25,17 @@
 
             <div>
               <div class="text-h5 text-weight-bold">
-                Denomination Report
+                Denomination report
               </div>
+
               <div class="header-subtitle">
                 Cash Breakdown & Summary
               </div>
             </div>
+
           </div>
 
-          <q-btn
+          <q-btn 
             icon="close"
             flat
             round
@@ -41,38 +44,40 @@
             class="close-btn"
             v-close-popup
           >
-            <q-tooltip
-              class="bg-blue-grey-9"
-              :delay="200"
-            >
+            <q-tooltip class="bg-blue-grey-9">
               Close
             </q-tooltip>
           </q-btn>
 
         </div>
-      </q-card-section>
 
-      <!-- ================= CONTENT ================= -->
-      <q-card-section class="denomination-content">
+       </q-card-section>
 
-        <div class="denomination-grid">
+       <!-- ================= CONTENT ================= -->
+       <q-card-section class="denomination-content">
 
-          <!-- ================= BILLS ================= -->
+         <div class="denomination-grid">
+
+        <!-- ================= BILLS ================= -->
+
           <div class="denomination-column">
 
             <div class="section-heading">
+
               <div class="section-icon bills-icon">
                 <q-icon name="payments" size="23px" />
               </div>
 
               <div>
                 <div class="text-subtitle1 text-weight-bold">
-                  Paper Bills
+                  Paper Bills 
                 </div>
+
                 <div class="section-caption">
                   Philippine Peso Bills
                 </div>
               </div>
+
             </div>
 
             <div class="denomination-list">
@@ -82,55 +87,127 @@
                 :key="item.key"
                 class="denomination-row"
               >
-                <div class="denomination-info">
+                
+              <div class="denomination-info">
 
-                  <div class="denomination-icon bills-icon">
-                    <q-icon
-                      name="payments"
-                      size="21px"
-                    />
-                  </div>
-
-                  <div class="denomination-label">
-                    {{ item.label }}
-                  </div>
-
+                <div class="denomination-icon bills-icon">
+                  <q-icon 
+                    name="payments"
+                    size="21px"
+                  />
                 </div>
 
-                <div class="quantity-badge">
+                <div class="denomination-label">
+                  {{ item.label }}
+                </div>
+
+              </div>
+
+              <!-- ONLY THE QUANTITY IS EDITABLE -->
+               <div class="quantity-badge">
+
+                <span class="quantity-value">
+
                   {{ item.count }}
-                </div>
+
+                  <q-icon 
+                    name="edit"
+                    size="13px"
+                    class="quantity-edit-icon"
+                  />
+
+                  <q-popup-edit
+                    v-model="editableDenominations[item.key]"
+                    buttons
+                    persistent
+                    label-set="Save"
+                    label-cancel="Cancel"
+                    anchor="bottom right"
+                    self="top right"
+                    :validate="validateQuantity"
+                    @save="onQuantitySave"
+                  >
+                    <template v-slot="scope">
+                      
+                      <div class="denomination-popup">
+                        
+                        <div class="popup-heading">
+                          <q-icon 
+                            name="payments"
+                            size="20px"
+                          />
+
+                          <span>Update Quantity</span>
+                        </div>
+
+                        <div class="popup-label">
+                          {{ item.label }}
+                        </div>
+
+                        <q-input 
+                          v-model.number="scope.value"
+                          type="number"
+                          outlined
+                          dense
+                          autofucus
+                          min="0"
+                          step="1"
+                          hide-bottom-space
+                          input-class="text-center text-weight-bold"
+                          class="popup-input"
+                          @keyup.enter="scope.set"
+                        />
+
+                          <div class="popup-hint">
+                            Enter the number of bills
+                          </div>
+
+                      </div>
+
+                    </template>
+
+                  </q-popup-edit>
+                  
+                </span>
+
+               </div>
+
               </div>
 
             </div>
+
           </div>
 
           <!-- ================= COINS ================= -->
-          <div class="denomination-column coins-column">
+           <div class="denomination-column coins-column">
 
             <div class="section-heading">
+
               <div class="section-icon coins-icon">
-                <q-icon name="toll" size="23px" />
+                <q-icon name="toll" size="23px"/>
               </div>
 
               <div>
                 <div class="text-subtitle1 text-weight-bold">
                   Coins
                 </div>
+
                 <div class="section-caption">
                   Philippine Peso Coins
                 </div>
               </div>
+
             </div>
 
             <div class="denomination-list">
 
-              <div
+              <div 
                 v-for="item in coinDenominations"
-                :key="item.key"
+                :key="item.okay"
                 class="denomination-row"
               >
-                <div class="denomination-info">
+
+                <div class="denomiantion-info">
 
                   <div class="denomination-icon coins-icon">
                     <q-icon
@@ -145,65 +222,127 @@
 
                 </div>
 
-                <div class="quantity-badge">
-                  {{ item.count }}
-                </div>
+                <!-- ONLY THE QUANTITY IS EDITABLE -->
+                 <div class="quantity-badge">
+
+                  <span class="quantity-value">
+
+                    {{ item.count }}
+
+                    <q-icon 
+                      name="edit"
+                      size="13px"
+                      class="quantity-edit-icon"
+                    />
+
+                    <q-popup-edit
+                      v-model="editableDenominations[item.key]"
+                      buttons
+                      persistent
+                      label-set="Save"
+                      label-cancel="Cancel"
+                      anchor="bottom right"
+                      self="top right"
+                      :validate="validateQuantity"
+                      @save="onQuantitySave"
+                    >
+
+                      <template v-slot="scope">
+                        
+                        <div class="denomination-popups">
+
+                          <div class="popup-heading">
+                            <q-icon
+                              name="toll"
+                              size="20px"
+                            />
+
+                            <span>Update Quantity</span>
+                          </div>
+
+                          <q-input 
+                            v-model.number="scope.value"
+                            type="number"
+                            outlined
+                            dense
+                            autofucus
+                            min="0"
+                            step="1"
+                            hide-bottom-space
+                            input-class="text-center text-weight-bold"
+                            class="popup-input"
+                            @keyup.enter="scope.set"
+                          />
+
+                          <div class="popup-hint">
+                            Enter the number of coins.
+                          </div>
+
+                        </div>
+
+                      </template>
+
+                    </q-popup-edit>
+
+                  </span>
+
+                 </div>
+                
               </div>
 
             </div>
-          </div>
+            
+           </div>
 
         </div>
 
-      </q-card-section>
+       </q-card-section>
 
-      <!-- ================= TOTAL FOOTER ================= -->
-      <q-card-section class="denomination-footer">
+       <!-- ================= TOTAL FOOTER ================= -->
+       <q-card-section class="denomination-footer">
 
-        <div class="total-container">
+          <div class="total-container">
+            
+            <div class="total-icon">
+              <q-icon
+                name="functions"
+                size="30px"
+              />
+            </div>
 
-          <div class="total-icon">
-            <q-icon
-              name="functions"
-              size="30px"
-            />
+            <div class="total-divider"></div>
+
+            <div class="total-label">
+              Overall Total Denomination
+            </div>
+
+            <q-space />
+
+            <div class="total-amount">
+              {{ formatPrice(totalDenomination) }}
+            </div>
+
           </div>
 
-          <div class="total-divider"></div>
+       </q-card-section>
 
-          <div class="total-label">
-            Overall Total Denomination
-          </div>
-
-          <q-space />
-
-          <div class="total-amount">
-            {{ formatPrice(totalDenomination) }}
-          </div>
-
-        </div>
-
-      </q-card-section>
 
     </q-card>
   </q-dialog>
 </template>
 
 <script setup>
-import { computed } from "vue";
-import { useDialogPluginComponent } from "quasar";
-
-import { typographyFormat } from
-  "src/composables/typography/typography-format";
+import { ref, computed, watch } from "vue"
+import { Notify, useDialogPluginComponent } from "quasar";
+import { typographyFormat} from "src/composables/typography/typography-format";
 
 const { formatPrice } = typographyFormat();
 
-const { dialogRef, onDialogHide } =
-  useDialogPluginComponent();
+const { dialogRef, onDialogHide } = useDialogPluginComponent();
 
 defineEmits([
   ...useDialogPluginComponent.emits
-]);
+])
 
 // =====================================================
 // PROPS
@@ -212,129 +351,232 @@ defineEmits([
 const props = defineProps({
   reports: {
     type: Array,
-    default: () => [],
-  },
-
-  total: {
-    type: Number,
-    default: 0,
+    default: () => []
   },
 });
 
 // =====================================================
-// DENOMINATION DATA
+// DENOMINATION VALUES
+// =====================================================
+
+const denominationValues = {
+  oneThousandBills: 1000,
+  fiveHundredBills: 500,
+  twoHundredBills: 200,
+  oneHundredBills: 100,
+  fiftyBills: 50,
+  twentyBills: 20,
+
+  twentyCoins: 20,
+  tenCoins: 10,
+  fiveCoins: 5,
+  oneCoins: 1,
+
+  twentyFiveCents: 0.25,
+}
+
+// =====================================================
+// EDITABLE DENOMINATION DATA
+// =====================================================
+
+const editableDenominations = ref({})
+
+// Initialize editable values from the report.
+const initializeDenominations = (report = {}) => {
+
+  const data = {};
+  
+  Object.keys(denominationValues).forEach((key) => {
+
+    const value = Number(report[key] ?? 0);
+
+    data[key] = (
+      Number.isFinite(value) &&
+      Number.isInteger(value) &&
+      value >= 0
+    )
+      ? value
+      : 0
+  });
+
+  editableDenominations.value = data
+}
+
+// Watch incoming report data.
+watch(
+  () => props.reports,
+  (reports) => {
+    initializeDenominations(reports?.[0] || {})
+  },
+  {
+    immediate: true,
+    deep: true
+  }
+)
+
+// =====================================================
+// DENOMINATION REPORT
 // =====================================================
 
 const denominationReports = computed(() => {
-  return props.reports?.[0] || {};
+  return editableDenominations.value
 });
+
+// =====================================================
+// VALIDATION
+// =====================================================
+
+const validateQuantity = (value) => {
+
+  const quantity = Number(value);
+
+  return (
+    value !== null &&
+    value !== "" &&
+    Number.isFinite(quantity) &&
+    Number.isInteger(quantity) &&
+    quantity >= 0
+  )
+}
+
+// =====================================================
+// QUANTITY SAVE
+// =====================================================
+
+const onQuantitySave = (value, initialValue) => {
+
+  const quantity = Number(value);
+
+  if (!validateQuantity(quantity)) {
+
+    Notify.create({
+      type: "negative",
+      message: "Please enter a valid whole number.",
+      position: "top",
+      timeout: 2500
+    })
+
+    return
+  }
+
+  // The q-popup-edit v-model has already updated
+  // the corresponding denomination field.
+
+  Notify.create({
+    type: "positive",
+    message: "Denomination quantity updated.",
+    position: "top",
+    timeout: 1200
+  })
+}
 
 // =====================================================
 // BILLS
 // =====================================================
 
 const billDenominations = computed(() => [
-  {
-    key: "oneThousandBills",
-    label: "₱1,000 Bills",
-    count: denominationReports.value.oneThousandBills ?? 0,
-  },
-  {
-    key: "fiveHundredBills",
-    label: "₱500 Bills",
-    count: denominationReports.value.fiveHundredBills ?? 0,
-  },
-  {
-    key: "twoHundredBills",
-    label: "₱200 Bills",
-    count: denominationReports.value.twoHundredBills ?? 0,
-  },
-  {
-    key: "oneHundredBills",
-    label: "₱100 Bills",
-    count: denominationReports.value.oneHundredBills ?? 0,
-  },
-  {
-    key: "fiftyBills",
-    label: "₱50 Bills",
-    count: denominationReports.value.fiftyBills ?? 0,
-  },
-  {
-    key: "twentyBills",
-    label: "₱20 Bills",
-    count: denominationReports.value.twentyBills ?? 0,
-  },
-]);
+
+{
+  key: "oneThousandBills",
+  label: "₱1,000 Bills",
+  count: denominationReports.value.oneThousandBills ?? 0
+},
+
+{
+  key: "fiveHundredBills",
+  label: "₱500 Bills",
+  count: denominationReports.value.fiveHundredBills ?? 0
+},
+
+{
+  key: "twoHundredBills",
+  label: "₱200 Bills",
+  count: denominationReports.value.twoHundredBills ?? 0
+},
+
+{
+  key: "oneHundredBills",
+  label: "₱100 Bills",
+  count: denominationReports.value.oneHundredBills ?? 0
+},
+
+{
+  key: "fiftyBills",
+  label: "₱50 Bills",
+  count: denominationReports.value.fiftyBills ?? 0
+},
+
+{
+  key: "twentyBills",
+  label: "₱20 Bills",
+  count: denominationReports.value.twentyBills ?? 0
+},
+
+
+])
+
 
 // =====================================================
 // COINS
 // =====================================================
 
 const coinDenominations = computed(() => [
+
   {
     key: "twentyCoins",
     label: "₱20 Coins",
-    count: denominationReports.value.twentyCoins ?? 0,
+    count: denominationReports.value.twentyCoins ?? 0
   },
+
   {
     key: "tenCoins",
     label: "₱10 Coins",
-    count: denominationReports.value.tenCoins ?? 0,
+    count: denominationReports.value.tenCoins ?? 0
   },
+
   {
     key: "fiveCoins",
     label: "₱5 Coins",
-    count: denominationReports.value.fiveCoins ?? 0,
+    count: denominationReports.value.fiveCoins ?? 0
   },
+
   {
     key: "oneCoins",
     label: "₱1 Coins",
-    count: denominationReports.value.oneCoins ?? 0,
+    count: denominationReports.value.oneCoins ?? 0
   },
+
   {
     key: "twentyFiveCents",
     label: "25 Cents",
-    count: denominationReports.value.twentyFiveCents ?? 0,
+    count: denominationReports.value.oneCoins ?? 0
   },
-]);
+])
 
-// =====================================================
-// TOTAL DENOMINATION COMPUTATION
-// =====================================================
 
-const totalDenomination = computed(() => {
+  // =====================================================
+  // TOTAL DENOMINATION COMPUTATION
+  // =====================================================
 
-  const denominations = {
-    oneThousandBills: 1000,
-    fiveHundredBills: 500,
-    twoHundredBills: 200,
-    oneHundredBills: 100,
-    fiftyBills: 50,
-    twentyBills: 20,
+  const totalDenomination = computed(() => {
 
-    twentyCoins: 20,
-    tenCoins: 10,
-    fiveCoins: 5,
-    oneCoins: 1,
+    return Object.entries(denominationValues).reduce(
+      (sum, [key, value]) => {
 
-    twentyFiveCents: 0.25,
-  };
+        const count = Number(
+          denominationReports.value[key] ?? 0
+        );
 
-  return Object.entries(denominations).reduce(
-    (sum, [key, value]) => {
+        return sum + (
+          Number.isFinite(count) && count >= 0
+          ? count
+          : 0
+        ) * value
+      }, 
+      0
+    );
+  });
 
-      const count = Number(
-        denominationReports.value[key] ?? 0
-      );
-
-      return sum + (
-        Number.isFinite(count) ? count : 0
-      ) * value;
-
-    },
-    0
-  );
-});
 </script>
 
 <style lang="scss" scoped>
@@ -346,13 +588,15 @@ const totalDenomination = computed(() => {
 .denomination-dialog {
   width: 920px;
   max-width: calc(100vw - 32px);
+
   border-radius: 20px;
   overflow: hidden;
+
   background: #ffffff;
 
   box-shadow:
     0 18px 55px rgba(15, 42, 90, 0.20),
-    0 4px 15px rgba(15, 42, 90, 0.08);
+    0 4px 15px rgba(15, 42, 90, 0.08)
 }
 
 // =====================================================
@@ -364,12 +608,13 @@ const totalDenomination = computed(() => {
 
   color: #ffffff;
 
-  background:
+  background: 
     radial-gradient(
       circle at 85% 0%,
       rgba(45, 151, 255, 0.65),
       transparent 35%
     ),
+
     linear-gradient(
       120deg,
       #063b8f 0%,
@@ -377,8 +622,8 @@ const totalDenomination = computed(() => {
       #087be0 100%
     );
 
-  position: relative;
-  overflow: hidden;
+    position: relative;
+    overflow: hidden;
 }
 
 .header-icon {
@@ -541,12 +786,12 @@ const totalDenomination = computed(() => {
   justify-content: center;
 
   border-radius: 12px;
+
 }
 
 .denomination-label {
   font-size: 15px;
   font-weight: 600;
-
   color: #243b60;
 }
 
@@ -556,6 +801,7 @@ const totalDenomination = computed(() => {
 
 .quantity-badge {
   min-width: 65px;
+  min-height: 42px;
 
   padding: 9px 16px;
 
@@ -573,6 +819,116 @@ const totalDenomination = computed(() => {
   font-weight: 800;
 
   font-variant-numeric: tabular-nums;
+
+  transition: background 0.2s ease;
+}
+
+// =====================================================
+// QUANTITY EDIT FIELD
+// =====================================================
+
+.quantity-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #087be0;
+  }
+
+  &:hover .quantity-edit-icon {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.quantity-edit-icon {
+  color: #1762c5;
+
+  opacity: 0.35;
+
+  transition: all 0.2s ease;
+}
+
+// =====================================================
+// POPUP EDIT DESIGN
+// =====================================================
+
+.denomination-popup {
+  width: 245px;
+
+  padding: 14px;
+}
+
+.popup.heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #1250a7;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  margin-bottom: 13px;
+}
+
+.popup-label {
+  margin-bottom: 10px;
+
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.popup-input {
+  width: 100%;
+
+  :deep(.q-field__control) {
+    min-height: 44px;
+
+    border-radius: 10px;
+
+    background: #f7faff;
+  }
+
+  :deep(.q-field__native) {
+    color: #12458f;
+
+    font-size: 20px;
+    font-weight: 800;
+
+    text-align: center;
+
+    font-variant-numeric: tabular-nums;
+  }
+
+  :deeep(.q-field__control:before) {
+    border-color: #b8cbea;
+  }
+
+  :deep(.q-field__control:hover:before) {
+    border-color: #1762c5;
+  }
+
+  :deep(.q-field--focused .q-field__control:after) {
+    border-color: #1762c5;
+  }
+}
+
+.popup-hint {
+  margin-top: 9px;
+
+  color: #94a3b8;
+
+  font-size: 10px;
 }
 
 // =====================================================
@@ -591,17 +947,16 @@ const totalDenomination = computed(() => {
   gap: 16px;
 
   padding: 19px 22px;
-
   border-radius: 17px;
 
-  background:
+  background: 
     linear-gradient(
       110deg,
       #e9f2ff 0%,
       #dceaff 100%
     );
 
-  border: 1px solid #d3e3fa;
+    border: 1px solid #d3e3fa;
 }
 
 .total-icon {
@@ -640,12 +995,11 @@ const totalDenomination = computed(() => {
 
   border-radius: 12px;
 
-  background:
-    linear-gradient(
-      120deg,
-      #073b88,
-      #1263c4
-    );
+  background: linear-gradient(
+    120deg,
+    #073b88,
+    #1263c4
+  );
 
   color: white;
 
@@ -656,8 +1010,7 @@ const totalDenomination = computed(() => {
 
   font-variant-numeric: tabular-nums;
 
-  box-shadow:
-    0 5px 12px rgba(13, 72, 150, 0.18);
+  box-shadow: 0 5px 12px rgba(13, 72, 150, 0.18);
 }
 
 // =====================================================
@@ -731,5 +1084,7 @@ const totalDenomination = computed(() => {
   }
 
 }
+
+
 
 </style>
